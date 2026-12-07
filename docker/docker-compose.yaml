@@ -1,16 +1,17 @@
 
 services:
   db:
+    container_name: db-labs
     image: postgres:16-alpine
     restart: always
     environment:
-      - POSTGRES_USER=${POSTGRES_USER:- db-labs}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:- db-labs}
-      - POSTGRES_DB=${POSTGRES_DB:- db-labs}
+      - POSTGRES_USER=${POSTGRES_USER:-db-labs}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-db-labs}
+      - POSTGRES_DB=${POSTGRES_DB:-db-labs}
     ports:
       - "5432:5432"
     volumes:
-      - ./db-labs:/var/lib/postgresql/data
+      - db-labs:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready"]
       interval: 10s
