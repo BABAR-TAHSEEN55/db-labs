@@ -1,9 +1,11 @@
-
 services:
   db:
     container_name: db-labs
     image: postgres:16-alpine
     restart: always
+    profiles: ["db", "full"]
+    mem_limit: 512m
+    memswap_limit: 512m        
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-db-labs}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-db-labs}
@@ -13,11 +15,29 @@ services:
     volumes:
       - db-labs:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-db-labs} -d ${POSTGRES_DB:-db-labs}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  redis:
+    container_name: redis-lab
+    image: redis:8.2-alpine
+    # restart: always
+    profiles: ["cache", "full"]
+    mem_limit: 256m
+    memswap_limit: 256m
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "127.0.0.1:6385:6379"
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro,Z
+      - ./redis-data:/data:Z
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   db-labs:
