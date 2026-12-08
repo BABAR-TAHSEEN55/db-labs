@@ -13,7 +13,7 @@ create table if not exists exam_score (
     exam_month text not null
 );
 
-create table if not exists projects (
+create table if not exists projects_bak (
     project_id serial primary key,
     student_id int not null references students(student_id),
     title text not null,
@@ -21,6 +21,6 @@ create table if not exists projects (
 );
 
 -- migrate:down
-drop table if exists projects;
+drop table if exists projects_bak;
 drop table if exists exam_score;
 drop table if exists students;
